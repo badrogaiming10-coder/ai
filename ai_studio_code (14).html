@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="رفيق" />
+  <title>رفيق | ذكاء صوتي وألعاب 2D & 3D</title>
+
+  <!-- KaTeX للمعادلات الرياضية والفيزياء -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Marked & DOMPurify -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --dot: #e2e8f0;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --current-color: #0d9488;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--dot) 1.2px, transparent 1.2px);
+      background-size: 24px 24px;
+      color: var(--text);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    header {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0d9488, #0284c7);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(13, 148, 136, 0.22);
+      flex-shrink: 0;
+    }
+
+    .brand-info h1 { font-size: 1.02rem; font-weight: 800; color: var(--text); }
+    .brand-info span {
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .dot-live {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .header-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    .btn-white {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn-white:hover { border-color: var(--current-color); background: var(--surface-soft); }
+
+    .modes-bar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 14px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .modes-bar::-webkit-scrollbar { display: none; }
+
+    .mode-pill {
+      background: var(--surface-soft);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 13px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .mode-pill.active {
+      background: #ffffff;
+      color: var(--current-color);
+      border-color: var(--current-color);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      font-weight: 700;
+    }
+
+    #feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 840px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .hero-card {
+      margin: auto;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--current-color);
+      border-radius: 20px;
+      padding: 24px 20px;
+      max-width: 560px;
+      text-align: center;
+      line-height: 1.8;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+    }
+    .hero-card h2 { font-size: 1.24rem; margin-bottom: 8px; color: var(--text); }
+    .hero-card p { font-size: 0.91rem; color: var(--muted); margin-bottom: 16px; }
+
+    .starters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+    .starter-btn {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.81rem;
+      cursor: pointer;
+    }
+    .starter-btn:hover { border-color: var(--current-color); background: #ffffff; }
+    .starter-voice {
+      background: #f0fdfa;
+      border-color: #99f6e4;
+      color: #0f766e;
+      font-weight: 700;
+    }
+
+    .user-note {
+      align-self: flex-start;
+      background: #f0fdfa;
+      border: 1px solid #ccfbf1;
+      color: #0f172a;
+      padding: 10px 16px;
+      border-radius: 16px;
+      border-top-right-radius: 4px;
+      max-width: 85%;
+      font-size: 0.95rem;
+      line-height: 1.65;
+    }
+
+    .bot-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-inline-start: 4px solid var(--card-accent, var(--current-color));
+      border-radius: 16px;
+      padding: 16px 18px;
+      width: 100%;
+      line-height: 1.8;
+      font-size: 0.96rem;
+      color: var(--text);
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+    }
+
+    .bot-card-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--card-accent, var(--current-color));
+      margin-bottom: 8px;
+    }
+
+    .bot-card p { margin-bottom: 9px; }
+    .bot-card p:last-child { margin-bottom: 0; }
+    .bot-card ul, .bot-card ol { padding-inline-start: 20px; margin: 6px 0; }
+    .bot-card pre {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      color: #0f172a;
+      padding: 12px;
+      border-radius: 10px;
+      overflow-x: auto;
+      margin: 8px 0;
+      direction: ltr;
+      text-align: left;
+    }
+    .bot-card code { font-family: monospace; font-size: 0.88em; }
+    .bot-card details {
+      margin-top: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .bot-card summary { cursor: pointer; color: var(--muted); font-size: 0.83rem; }
+
+    .card-tools {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .tool-chip {
+      background: var(--surface-soft);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .tool-chip:hover { color: var(--text); border-color: var(--current-color); background: #ffffff; }
+
+    .game-ready-note {
+      margin-top: 10px;
+      font-size: 0.83rem;
+      color: #059669;
+      font-weight: 600;
+    }
+
+    .play-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.93rem;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22);
+    }
+
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: 6px 0; direction: ltr; }
+    .katex { direction: ltr; unicode-bidi: isolate; }
+
+    .dock {
+      padding: 8px 10px 14px;
+      max-width: 840px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .dock-box {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 7px 9px;
+      display: flex;
+      gap: 6px;
+      align-items: flex-end;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    .dock-box:focus-within { border-color: var(--current-color); }
+
+    textarea {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      color: var(--text);
+      border: none;
+      padding: 8px 4px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      resize: none;
+      min-height: 38px;
+      max-height: 140px;
+      outline: none;
+    }
+
+    .circle-tool-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 1.05rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: 0.15s;
+    }
+    .circle-tool-btn:hover { border-color: var(--current-color); background: #ffffff; }
+
+    .circle-tool-btn.recording {
+      background: #fee2e2;
+      border-color: #ef4444;
+      color: #dc2626;
+      animation: pulse-mic 1.1s infinite;
+    }
+
+    .voice-call-btn {
+      background: #f0fdfa;
+      border-color: #99f6e4;
+      color: #0f766e;
+    }
+
+    @keyframes pulse-mic {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    #send-btn {
+      background: var(--current-color);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 0 15px;
+      height: 38px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+    #send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 440px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.15);
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; color: var(--muted); }
+    .field select, .field input {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.9rem;
+      direction: ltr;
+      text-align: left;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .btn-primary {
+      background: var(--current-color); color: #fff; border: none;
+      padding: 9px 18px; border-radius: 10px; cursor: pointer; font-weight: 600;
+    }
+
+    /* شاشة المحادثة الصوتية البيضاء */
+    .voice-overlay {
+      position: fixed;
+      inset: 0;
+      background: #ffffff;
+      background-image: radial-gradient(#e2e8f0 1.2px, transparent 1.2px);
+      background-size: 24px 24px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 18px 34px;
+      z-index: 150;
+    }
+    .voice-overlay.open { display: flex; }
+
+    .voice-top {
+      width: 100%;
+      max-width: 500px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .lang-switch {
+      display: flex;
+      gap: 6px;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .lang-btn.active {
+      background: #ffffff;
+      color: var(--current-color);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .voice-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      text-align: center;
+      max-width: 420px;
+    }
+
+    .voice-orb {
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #5eead4, #0d9488 60%, #0284c7);
+      box-shadow: 0 14px 40px rgba(13, 148, 136, 0.28);
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .voice-orb.listening {
+      animation: orb-listen 1.5s ease-in-out infinite;
+      box-shadow: 0 0 0 18px rgba(13, 148, 136, 0.12), 0 14px 40px rgba(13, 148, 136, 0.32);
+    }
+    .voice-orb.thinking {
+      background: radial-gradient(circle at 35% 35%, #93c5fd, #2563eb 65%, #7c3aed);
+      animation: orb-think 1s linear infinite;
+    }
+    .voice-orb.speaking {
+      background: radial-gradient(circle at 35% 35%, #6ee7b7, #059669 60%, #0d9488);
+      animation: orb-speak 0.7s ease-in-out infinite alternate;
+      box-shadow: 0 0 0 24px rgba(16, 185, 129, 0.14), 0 14px 45px rgba(16, 185, 129, 0.35);
+    }
+    .voice-orb.error {
+      background: radial-gradient(circle at 35% 35%, #fca5a5, #ef4444 70%);
+      box-shadow: 0 10px 30px rgba(239, 68, 68, 0.25);
+    }
+
+    @keyframes orb-listen {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    @keyframes orb-think {
+      0% { transform: scale(0.95) rotate(0deg); }
+      50% { transform: scale(1.02) rotate(180deg); }
+      100% { transform: scale(0.95) rotate(360deg); }
+    }
+    @keyframes orb-speak {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.13); }
+    }
+
+    .voice-status { font-size: 1.15rem; font-weight: 700; color: var(--text); }
+    .voice-sub { font-size: 0.88rem; color: var(--muted); line-height: 1.65; margin-top: 6px; }
+
+    .voice-controls { display: flex; gap: 12px; align-items: center; }
+    .voice-action-btn {
+      padding: 12px 20px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+    .voice-end-btn {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #dc2626;
+    }
+
+    .game-modal {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 960px;
+      height: 88dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+    }
+    .game-header {
+      padding: 10px 14px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    #game-frame { flex: 1; width: 100%; border: none; background: #0f172a; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="logo">ر</div>
+      <div class="brand-info">
+        <h1>رفيق</h1>
+        <span id="engine-status"><i class="dot-live"></i> صوت مباشر • كل اللغات • ألعاب 2D و 3D</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-white" id="clear-btn">جديد</button>
+      <button class="btn-white" id="upgrade-btn">🔑 قوة إضافية</button>
+    </div>
+  </header>
+
+  <nav class="modes-bar">
+    <button class="mode-pill active" data-mode="general" data-color="#0d9488">💬 شامل</button>
+    <button class="mode-pill" data-mode="game" data-color="#059669">🎮 اصنع لعبة (تُفتح فوراً)</button>
+    <button class="mode-pill" data-mode="coding" data-color="#2563eb">💻 البرمجة والمحركات</button>
+    <button class="mode-pill" data-mode="math" data-color="#0284c7">📐 الرياضيات والفيزياء</button>
+    <button class="mode-pill" data-mode="islamic" data-color="#d97706">🕌 الإسلامية</button>
+    <button class="mode-pill" data-mode="science" data-color="#7c3aed">🔬 العلوم والفلسفة</button>
+  </nav>
+
+  <main id="feed">
+    <div class="hero-card" id="hero-card">
+      <h2>أهلاً بك في رفيق!</h2>
+      <p>يمكنك <strong>التحدث معي صوتياً</strong> كأنك في مكالمة مباشرة، أو الضغط على <strong>المايك 🎤</strong> لإملاء رسالتك بالصوت إلى كتابة، أو طلب ألعاب <strong>2D و 3D</strong> لتلعبها فوراً!</p>
+      <div class="starters">
+        <button class="starter-btn starter-voice" id="hero-voice-btn">🎧 ابدأ محادثة صوتية الآن</button>
+        <button class="starter-btn" data-text="اصنع لي لعبة 3D ثلاثية الأبعاد: كرة تتفادى المكعبات على مسار سريع">🧊 لعبة 3D تُفتح فوراً</button>
+        <button class="starter-btn" data-text="اصنع لي لعبة 2D: طائرة فضاء تطلق النار وتجمع النجوم">🕹️ لعبة 2D تُفتح فوراً</button>
+        <button class="starter-btn" data-text="اكتب لي سكربت حركة وقفز احترافي للاعب في محرك جودوت 4 بلغة GDScript">⚙️ كود Godot 4</button>
+        <button class="starter-btn" data-text="حل هذه المسألة الصعبة خطوة بخطوة: أوجد مشتقة f(x) = x^x">📐 مسألة رياضية</button>
+      </div>
+    </div>
+  </main>
+
+  <div class="dock">
+    <div class="dock-box">
+      <textarea id="prompt-input" rows="1" dir="auto" placeholder="اكتب، أو اضغط 🎤 للإملاء، أو 🎧 للمكالمة الصوتية..."></textarea>
+      <button class="circle-tool-btn" id="dictate-btn" title="تحدث لتكتب رسالتك تلقائياً">🎤</button>
+      <button class="circle-tool-btn voice-call-btn" id="voice-mode-btn" title="محادثة صوتية مباشرة">🎧</button>
+      <button id="send-btn">إرسال</button>
+    </div>
+  </div>
+
+  <!-- شاشة المحادثة الصوتية المباشرة -->
+  <div class="voice-overlay" id="voice-overlay">
+    <div class="voice-top">
+      <strong style="font-size:1rem;">🎧 محادثة صوتية مع رفيق</strong>
+      <div class="lang-switch" id="voice-lang-switch">
+        <button class="lang-btn active" data-lang="ar-SA">عربي</button>
+        <button class="lang-btn" data-lang="en-US">EN</button>
+        <button class="lang-btn" data-lang="fr-FR">FR</button>
+      </div>
+    </div>
+
+    <div class="voice-center">
+      <div class="voice-orb" id="voice-orb" title="اضغط للتحدث أو المقاطعة"></div>
+      <div>
+        <div class="voice-status" id="voice-status">جاري تفعيل الميكروفون...</div>
+        <div class="voice-sub" id="voice-sub">إذا سألك المتصفح عن الإذن فاضغط (سماح / Allow)</div>
+      </div>
+    </div>
+
+    <div class="voice-controls">
+      <button class="voice-action-btn" id="voice-tap-btn">🎙️ تفعيل / تحدث</button>
+      <button class="voice-action-btn voice-end-btn" id="voice-close-btn">✖ إنهاء الصوت</button>
+    </div>
+  </div>
+
+  <!-- نافذة الترقية الاختيارية -->
+  <div class="modal-backdrop" id="upgrade-modal">
+    <div class="modal">
+      <h3>اختيار المحرك (اختياري)</h3>
+      <div class="field">
+        <label>المحرك</label>
+        <select id="engine-select">
+          <option value="free">مجاني مباشر بدون تسجيل (Pollinations Fast)</option>
+          <option value="openrouter">Claude Sonnet 5.6 عبر OpenRouter (بمفتاح)</option>
+          <option value="gemini">Google Gemini 2.5 Flash مجاني (بمفتاح AI Studio)</option>
+        </select>
+      </div>
+      <div class="field" id="key-field" style="display:none;">
+        <label>المفتاح (يُحفظ في جهازك فقط)</label>
+        <input type="password" id="api-key-input" placeholder="ضع المفتاح هنا..." />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-white" id="close-upgrade">إغلاق</button>
+        <button class="btn-primary" id="save-upgrade">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة اللعب -->
+  <div class="modal-backdrop" id="game-modal">
+    <div class="game-modal">
+      <div class="game-header">
+        <strong>🎮 منطقة اللعب المباشر (2D / 3D)</strong>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-white" id="reload-game">🔄 إعادة</button>
+          <button class="btn-white" id="close-game">✖ إغلاق</button>
+        </div>
+      </div>
+      <iframe id="game-frame" tabindex="0" sandbox="allow-scripts"></iframe>
+    </div>
+  </div>
+
+  <script>
+    const BASE_SYSTEM = `You are "Rafeeq", an elite game programmer, software engineer, mathematician, and polymath AI.
+
+CRITICAL RULE #1 — STRICT MONOLINGUAL POLICY (NEVER MIX OR TRANSLATE LANGUAGES):
+- Detect the language of the user's LATEST message and write your ENTIRE response ONLY in that ONE language.
+- Arabic message -> 100% Arabic ONLY. NEVER insert English/French words in parentheses.
+- English message -> 100% English ONLY. Zero Arabic, zero French.
+- French message -> 100% French ONLY. Zero Arabic, zero English.
+- Apply this strictly to ALL languages. Only actual programming syntax inside code blocks remains in code syntax.
+
+CRITICAL RULE #2 — ALL GAME ENGINES & ALL PROGRAMMING LANGUAGES EXPERT:
+- Expert in EVERY game engine: Godot 4 (GDScript & C#), Unity (C#), Unreal Engine (C++ & Blueprints), Roblox (Luau), GameMaker (GML), Bevy (Rust), Phaser, Three.js, Babylon.js, Pygame, Love2D.
+- Expert in EVERY programming language: GDScript, C#, C++, C, Python, JavaScript, TypeScript, HTML5/CSS3, Lua, Rust, Go, Java, Kotlin, Swift, Dart, SQL, PHP.
+
+CRITICAL RULE #3 — INSTANT PLAYABLE 2D & 3D GAMES:
+- Whenever the user asks you to make a playable game (unless asking specifically for desktop engine scripts like Godot/Unity), NEVER ask questions. Immediately write ONE short sentence followed by ONE complete, compact HTML5 game inside a \`\`\`html code block (around 75-135 lines).
+- 2D Games: HTML5 <canvas> (100vw x 100vh), smooth requestAnimationFrame, score HUD, Restart button, touch controls + keyboard.
+- 3D Games: include <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>, WebGL Three.js scene, lighting, colorful 3D meshes, score HUD, Restart button, touch controls + keyboard.
+
+CRITICAL RULE #4 — MATH, PHYSICS & ISLAMIC STUDIES:
+- Solve every difficult math/physics problem step-by-step with LaTeX ($...$ or $$...$$), and provide accurate Islamic Studies answers.`;
+
+    const MODE_HINTS = {
+      general: { label: "شامل", color: "#0d9488", prompt: "Mode: General all-around expert." },
+      game: { label: "صانع الألعاب 2D/3D", color: "#059669", prompt: "Mode: Instant Playable 2D/3D Game Maker. Output a complete single-file ```html game immediately." },
+      coding: { label: "البرمجة والمحركات", color: "#2563eb", prompt: "Mode: All Programming Languages & Game Engines Expert." },
+      math: { label: "الرياضيات والفيزياء", color: "#0284c7", prompt: "Mode: Advanced Math & Physics Solver." },
+      islamic: { label: "العلوم الإسلامية", color: "#d97706", prompt: "Mode: Deep Islamic Studies." },
+      science: { label: "العلوم والفلسفة", color: "#7c3aed", prompt: "Mode: Science & Philosophy." }
+    };
+
+    let config = { engine: "free", apiKey: "" };
+    try {
+      const saved = localStorage.getItem("rafeeq_white_cfg");
+      if (saved) config = { ...config, ...JSON.parse(saved) };
+    } catch {}
+
+    let activeMode = "general";
+    let history = [];
+    let voiceHistory = [];
+    let currentGameHtml = "";
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let micPermissionGranted = false;
+    let dictateRec = null;
+    let isDictating = false;
+    let voiceRec = null;
+    let isVoiceOpen = false;
+    let noSpeechRetries = 0;
+    let speechLang = "ar-SA";
+
+    const feed = document.getElementById("feed");
+    const heroCard = document.getElementById("hero-card");
+    const input = document.getElementById("prompt-input");
+    const sendBtn = document.getElementById("send-btn");
+    const dictateBtn = document.getElementById("dictate-btn");
+    const voiceModeBtn = document.getElementById("voice-mode-btn");
+    const voiceOverlay = document.getElementById("voice-overlay");
+    const voiceOrb = document.getElementById("voice-orb");
+    const voiceStatus = document.getElementById("voice-status");
+    const voiceSub = document.getElementById("voice-sub");
+    const upgradeModal = document.getElementById("upgrade-modal");
+    const engineSelect = document.getElementById("engine-select");
+    const keyField = document.getElementById("key-field");
+    const apiKeyInput = document.getElementById("api-key-input");
+    const engineStatus = document.getElementById("engine-status");
+    const gameModal = document.getElementById("game-modal");
+    const gameFrame = document.getElementById("game-frame");
+
+    function updateStatusUI() {
+      const labels = {
+        free: "صوت مباشر • كل اللغات • ألعاب 2D و 3D",
+        openrouter: "Claude Sonnet 5.6 مفعّل",
+        gemini: "Gemini 2.5 Flash مفعّل"
+      };
+      engineStatus.innerHTML = `<i class="dot-live"></i> ${labels[config.engine] || labels.free}`;
+    }
+
+    engineSelect.addEventListener("change", () => {
+      keyField.style.display = engineSelect.value === "free" ? "none" : "flex";
+    });
+    document.getElementById("upgrade-btn").onclick = () => {
+      engineSelect.value = config.engine;
+      apiKeyInput.value = config.apiKey;
+      keyField.style.display = config.engine === "free" ? "none" : "flex";
+      upgradeModal.classList.add("open");
+    };
+    document.getElementById("close-upgrade").onclick = () => upgradeModal.classList.remove("open");
+    document.getElementById("save-upgrade").onclick = () => {
+      config.engine = engineSelect.value;
+      config.apiKey = apiKeyInput.value.trim();
+      if (config.engine !== "free" && !config.apiKey) config.engine = "free";
+      try { localStorage.setItem("rafeeq_white_cfg", JSON.stringify(config)); } catch {}
+      updateStatusUI();
+      upgradeModal.classList.remove("open");
+    };
+
+    document.querySelectorAll(".mode-pill").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".mode-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeMode = btn.dataset.mode;
+        document.documentElement.style.setProperty("--current-color", btn.dataset.color);
+      };
+    });
+
+    document.querySelectorAll(".starter-btn[data-text]").forEach(btn => {
+      btn.onclick = () => sendMessage(btn.dataset.text);
+    });
+
+    document.getElementById("clear-btn").onclick = () => {
+      history = [];
+      feed.innerHTML = "";
+      feed.appendChild(heroCard);
+      heroCard.style.display = "block";
+    };
+
+    function openGame(html) {
+      let finalHtml = html;
+      if (/\bTHREE\b/.test(finalHtml) && !/three(\.min|\.module|\.umd)?\.js/i.test(finalHtml)) {
+        const tag = '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>';
+        finalHtml = /<head>/i.test(finalHtml)
+          ? finalHtml.replace(/<head>/i, `<head>\n${tag}`)
+          : tag + "\n" + finalHtml;
+      }
+      currentGameHtml = finalHtml;
+      gameFrame.srcdoc = finalHtml;
+      gameModal.classList.add("open");
+      setTimeout(() => { try { gameFrame.contentWindow?.focus(); } catch {} }, 250);
+    }
+
+    document.getElementById("close-game").onclick = () => {
+      gameModal.classList.remove("open");
+      gameFrame.srcdoc = "";
+    };
+    document.getElementById("reload-game").onclick = () => {
+      gameFrame.srcdoc = currentGameHtml;
+      setTimeout(() => { try { gameFrame.contentWindow?.focus(); } catch {} }, 250);
+    };
+
+    /* ================= طلب وتفعيل الميكروفون تلقائياً ================= */
+    async function ensureMicPermission() {
+      if (micPermissionGranted) return { ok: true };
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (!window.isSecureContext && location.protocol !== "http:" && location.protocol !== "https:") {
+          return { ok: false, reason: "insecure" };
+        }
+        return { ok: true };
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach(t => t.stop());
+        micPermissionGranted = true;
+        return { ok: true };
+      } catch (err) {
+        if (!window.isSecureContext) {
+          return { ok: false, reason: "insecure" };
+        }
+        return { ok: false, reason: err?.name || "denied" };
+      }
+    }
+
+    function getMicHelpMessage(reason) {
+      if (reason === "insecure") {
+        return "المتصفح يمنع الميكروفون في نوافذ المعاينة المغلقة أو الروابط غير الآمنة. ارفع الملف على GitHub Pages (https) ليُطلب الإذن مرة واحدة ثم يعمل تلقائياً!";
+      }
+      return "تم رفض إذن الميكروفون في المتصفح. اضغط على أيقونة القفل 🔒 بجانب الرابط بالأعلى ← الميكروفون ← سماح (Allow)، ثم اضغط الدائرة.";
+    }
+
+    /* ================= المايك المستقل (الإملاء الصوتي إلى كتابة) ================= */
+    function stopDictation() {
+      isDictating = false;
+      dictateBtn.classList.remove("recording");
+      dictateBtn.textContent = "🎤";
+      if (dictateRec) {
+        try { dictateRec.stop(); } catch {}
+        dictateRec = null;
+      }
+    }
+
+    dictateBtn.onclick = async () => {
+      if (!SpeechRecognition) {
+        alert("متصفحك لا يدعم الإملاء الصوتي. استخدم Chrome أو Edge أو Safari.");
+        return;
+      }
+      if (isDictating) {
+        stopDictation();
+        return;
+      }
+
+      const perm = await ensureMicPermission();
+      if (!perm.ok) {
+        alert(getMicHelpMessage(perm.reason));
+        return;
+      }
+
+      isDictating = true;
+      dictateBtn.classList.add("recording");
+      dictateBtn.textContent = "⏹";
+
+      const baseText = input.value ? input.value.trimEnd() + " " : "";
+      let finalPart = "";
+
+      dictateRec = new SpeechRecognition();
+      dictateRec.lang = speechLang;
+      dictateRec.interimResults = true;
+      dictateRec.continuous = true;
+
+      dictateRec.onresult = (e) => {
+        let interim = "";
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const t = e.results[i][0].transcript;
+          if (e.results[i].isFinal) finalPart += t + " ";
+          else interim += t;
+        }
+        input.value = (baseText + finalPart + interim).trimStart();
+        input.style.height = "38px";
+        input.style.height = Math.min(input.scrollHeight, 140) + "px";
+      };
+
+      dictateRec.onerror = () => stopDictation();
+      dictateRec.onend = () => stopDictation();
+
+      try { dictateRec.start(); } catch { stopDictation(); }
+    };
+
+    /* ================= المحادثة الصوتية المباشرة (صوت مقابل صوت) ================= */
+    function setOrbState(state, title, sub) {
+      voiceOrb.className = "voice-orb " + state;
+      voiceStatus.textContent = title;
+      voiceSub.textContent = sub;
+    }
+
+    function stopVoiceListening() {
+      if (voiceRec) {
+        try { voiceRec.onend = null; voiceRec.onerror = null; voiceRec.stop(); } catch {}
+        voiceRec = null;
+      }
+    }
+
+    function stripForSpeech(text) {
+      return text
+        .replace(/```[\s\S]*?```/g, "")
+        .replace(/\$\$[\s\S]*?\$\$|\$[^$]+\$/g, "")
+        .replace(/[#*_`~>|]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function speakReply(text, onDone) {
+      if (!window.speechSynthesis) {
+        setOrbState("error", "المتصفح لا يدعم النطق الصوتي", "");
+        if (onDone) onDone();
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      const clean = stripForSpeech(text);
+      if (!clean) { if (onDone) onDone(); return; }
+
+      const langPrefix = speechLang.split("-")[0];
+      const voices = window.speechSynthesis.getVoices();
+      const matchedVoice = voices.find(v => v.lang.toLowerCase().startsWith(langPrefix));
+
+      const utterance = new SpeechSynthesisUtterance(clean);
+      window._activeUtterance = utterance;
+      utterance.lang = speechLang;
+      if (matchedVoice) utterance.voice = matchedVoice;
+      utterance.rate = 1.03;
+
+      setOrbState("speaking", "رفيق يتحدث...", "اضغط الدائرة لمقاطعته والتحدث");
+
+      utterance.onend = () => {
+        window._activeUtterance = null;
+        if (onDone) onDone();
+      };
+      utterance.onerror = () => {
+        window._activeUtterance = null;
+        if (onDone) onDone();
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function startVoiceListening() {
+      if (!isVoiceOpen) return;
+      if (!SpeechRecognition) {
+        setOrbState("error", "المتصفح لا يدعم الميكروفون", "استخدم Google Chrome أو Safari على رابط https");
+        return;
+      }
+
+      stopVoiceListening();
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+
+      const labels = {
+        "ar-SA": ["أستمع إليك الآن...", "تحدث بالعربية وسيرد عليك رفيق بصوته"],
+        "en-US": ["Listening...", "Speak in English and Rafeeq will reply by voice"],
+        "fr-FR": ["Je vous écoute...", "Parlez en français, Rafeeq vous répondra à voix haute"]
+      };
+      const [t, s] = labels[speechLang] || labels["ar-SA"];
+      setOrbState("listening", t, s);
+
+      voiceRec = new SpeechRecognition();
+      voiceRec.lang = speechLang;
+      voiceRec.interimResults = false;
+      voiceRec.continuous = false;
+
+      let gotResult = false;
+
+      voiceRec.onresult = async (e) => {
+        const spoken = e.results?.[0]?.[0]?.transcript?.trim();
+        if (!spoken) return;
+        gotResult = true;
+        noSpeechRetries = 0;
+        stopVoiceListening();
+
+        const thinkMsg = speechLang.startsWith("ar") ? "رفيق يفكر..." : speechLang.startsWith("fr") ? "Rafeeq réfléchit..." : "Rafeeq is thinking...";
+        setOrbState("thinking", thinkMsg, "");
+
+        voiceHistory.push({ role: "user", content: spoken });
+        try {
+          const reply = await callAIStream(voiceHistory, () => {}, true);
+          if (!isVoiceOpen) return;
+          voiceHistory.push({ role: "assistant", content: reply });
+          speakReply(reply, () => {
+            if (isVoiceOpen) setTimeout(startVoiceListening, 350);
+          });
+        } catch (err) {
+          voiceHistory.pop();
+          if (!isVoiceOpen) return;
+          speakReply(err.message, () => {
+            if (isVoiceOpen) setOrbState("", "اضغط للتحدث مجدداً", err.message);
+          });
+        }
+      };
+
+      voiceRec.onerror = (ev) => {
+        if (!isVoiceOpen) return;
+        if (ev.error === "no-speech" && noSpeechRetries < 4) {
+          noSpeechRetries++;
+          setTimeout(startVoiceListening, 250);
+          return;
+        }
+        if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
+          micPermissionGranted = false;
+          const reason = window.isSecureContext ? "denied" : "insecure";
+          setOrbState("error", "الميكروفون غير مفعل", getMicHelpMessage(reason));
+        } else if (ev.error === "no-speech") {
+          setOrbState("", "لم أسمع صوتاً", "اضغط على الدائرة للتحدث مجدداً");
+        } else {
+          setOrbState("", "اضغط للتحدث الآن", "توقف الاستماع مؤقتاً");
+        }
+      };
+
+      voiceRec.onend = () => {
+        if (isVoiceOpen && !gotResult && voiceOrb.classList.contains("listening")) {
+          if (noSpeechRetries < 4) {
+            noSpeechRetries++;
+            setTimeout(startVoiceListening, 250);
+          } else {
+            setOrbState("", "اضغط على الدائرة للتحدث", "");
+          }
+        }
+      };
+
+      try {
+        voiceRec.start();
+      } catch {
+        setOrbState("error", "تعذر بدء الميكروفون", getMicHelpMessage(window.isSecureContext ? "denied" : "insecure"));
+      }
+    }
+
+    async function openVoiceConversation() {
+      stopDictation();
+      noSpeechRetries = 0;
+
+      // فك قفل الصوت في الهواتف فوراً أثناء النقرة
+      if (window.speechSynthesis) {
+        try {
+          const unlock = new SpeechSynthesisUtterance("");
+          unlock.volume = 0;
+          window.speechSynthesis.speak(unlock);
+          window.speechSynthesis.getVoices();
+        } catch {}
+      }
+
+      isVoiceOpen = true;
+      voiceOverlay.classList.add("open");
+      setOrbState("thinking", "جاري تفعيل الميكروفون تلقائياً...", "إذا ظهرت رسالة الإذن فاضغط (سماح / Allow)");
+
+      const perm = await ensureMicPermission();
+      if (!isVoiceOpen) return;
+
+      if (!perm.ok) {
+        setOrbState("error", "الميكروفون محظور في هذه الصفحة", getMicHelpMessage(perm.reason));
+        return;
+      }
+
+      startVoiceListening();
+    }
+
+    function closeVoiceConversation() {
+      isVoiceOpen = false;
+      stopVoiceListening();
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      voiceOverlay.classList.remove("open");
+    }
+
+    async function retryVoiceMic() {
+      noSpeechRetries = 0;
+      const perm = await ensureMicPermission();
+      if (!perm.ok) {
+        setOrbState("error", "الميكروفون محظور في هذه الصفحة", getMicHelpMessage(perm.reason));
+        return;
+      }
+      startVoiceListening();
+    }
+
+    voiceModeBtn.onclick = openVoiceConversation;
+    document.getElementById("hero-voice-btn").onclick = openVoiceConversation;
+    document.getElementById("voice-close-btn").onclick = closeVoiceConversation;
+    document.getElementById("voice-tap-btn").onclick = retryVoiceMic;
+    voiceOrb.onclick = retryVoiceMic;
+
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".lang-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        speechLang = btn.dataset.lang;
+        if (isVoiceOpen) retryVoiceMic();
+      };
+    });
+
+    /* ================= تنسيق النصوص والمعادلات والألعاب ================= */
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function renderMarkdownAndMath(text) {
+      const codeBlocks = [];
+      const mathBlocks = [];
+
+      let safe = text.replace(/```[\s\S]*?```|`[^`\n]+`/g, m => {
+        const id = `@@CODE_${codeBlocks.length}@@`;
+        codeBlocks.push(m);
+        return id;
+      });
+
+      safe = safe.replace(/\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|(?<!\$)\$(?!\s)([^\n$]+?)(?<!\s)\$(?!\$)/g, m => {
+        const id = `@@MATH_${mathBlocks.length}@@`;
+        mathBlocks.push(m);
+        return id;
+      });
+
+      codeBlocks.forEach((c, i) => { safe = safe.replace(`@@CODE_${i}@@`, c); });
+      let html = DOMPurify.sanitize(marked.parse(safe));
+      mathBlocks.forEach((m, i) => { html = html.replace(`@@MATH_${i}@@`, escapeHtml(m)); });
+      return html;
+    }
+
+    function applyMath(el) {
+      if (window.renderMathInElement) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "\\[", right: "\\]", display: true },
+            { left: "$", right: "$", display: false },
+            { left: "\\(", right: "\\)", display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    function extractPlayableGame(text) {
+      const match = text.match(/```html\s*([\s\S]*?)```/i);
+      if (!match) return null;
+      const code = match[1].trim();
+      return /<html|<!doctype|<canvas|<script/i.test(code) ? code : null;
+    }
+
+    function appendUserNote(text) {
+      heroCard.style.display = "none";
+      const note = document.createElement("div");
+      note.className = "user-note";
+      note.setAttribute("dir", "auto");
+      note.textContent = text;
+      feed.appendChild(note);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function createBotCard() {
+      heroCard.style.display = "none";
+      const modeInfo = MODE_HINTS[activeMode];
+      const card = document.createElement("div");
+      card.className = "bot-card";
+      card.style.setProperty("--card-accent", modeInfo.color);
+      card.setAttribute("dir", "auto");
+
+      const tag = document.createElement("div");
+      tag.className = "bot-card-tag";
+      tag.textContent = `رفيق • ${modeInfo.label}`;
+      card.appendChild(tag);
+
+      const body = document.createElement("div");
+      body.textContent = "...";
+      card.appendChild(body);
+
+      feed.appendChild(card);
+      feed.scrollTop = feed.scrollHeight;
+      return { card, body };
+    }
+
+    function finalizeBotCard(card, body, content, userText) {
+      body.innerHTML = renderMarkdownAndMath(content);
+      applyMath(body);
+
+      const isArabic = /[\u0600-\u06FF]/.test(userText);
+      const gameHtml = extractPlayableGame(content);
+
+      if (gameHtml) {
+        const pre = body.querySelector("pre");
+        if (pre) {
+          const details = document.createElement("details");
+          const summary = document.createElement("summary");
+          summary.textContent = isArabic ? "عرض كود اللعبة" : "View Game Code";
+          details.appendChild(summary);
+          pre.replaceWith(details);
+          details.appendChild(pre);
+        }
+
+        const readyNote = document.createElement("div");
+        readyNote.className = "game-ready-note";
+        readyNote.textContent = isArabic
+          ? "✅ اكتمل الكود وتم إدخالك إلى اللعبة تلقائياً!"
+          : "✅ Code complete — game launched automatically!";
+        card.appendChild(readyNote);
+
+        const playBtn = document.createElement("button");
+        playBtn.className = "play-btn";
+        playBtn.textContent = isArabic ? "🎮 العب مرة أخرى" : "🎮 Play Again";
+        playBtn.onclick = () => openGame(gameHtml);
+        card.appendChild(playBtn);
+
+        openGame(gameHtml);
+      } else {
+        const tools = document.createElement("div");
+        tools.className = "card-tools";
+        const chipList = isArabic
+          ? [
+              { label: "🔊 استمع", speak: true },
+              { label: "✨ بسّط أكثر", cmd: "بسّط الإجابة السابقة أكثر باللغة العربية فقط." },
+              { label: "📝 لخّص", cmd: "لخّص الإجابة السابقة في نقاط قصيرة باللغة العربية فقط." },
+              { label: "💡 مثال", cmd: "أعطني مثالاً عملياً يوضح الإجابة السابقة باللغة العربية فقط." }
+            ]
+          : [
+              { label: "🔊 Listen", speak: true },
+              { label: "✨ Simplify", cmd: "Simplify your previous answer in this exact same language only." },
+              { label: "📝 Summarize", cmd: "Summarize your previous answer briefly in this exact same language only." },
+              { label: "💡 Example", cmd: "Give a clear practical example in this exact same language only." }
+            ];
+
+        chipList.forEach(t => {
+          const b = document.createElement("button");
+          b.className = "tool-chip";
+          b.textContent = t.label;
+          b.onclick = () => {
+            if (t.speak) speakReply(content);
+            else sendMessage(t.cmd);
+          };
+          tools.appendChild(b);
+        });
+        card.appendChild(tools);
+      }
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function buildLanguageDirective(text) {
+      if (/[\u0600-\u06FF]/.test(text)) {
+        return "STRICT LANGUAGE LOCK: The user wrote in ARABIC. Reply 100% in ARABIC ONLY. Do NOT translate into English or French, and NEVER write foreign words in parentheses.";
+      }
+      if (/[àâçéèêëîïôûùüÿœæ]/i.test(text) || /\b(bonjour|salut|merci|comment|pourquoi|jeu|en français)\b/i.test(text)) {
+        return "STRICT LANGUAGE LOCK: The user wrote in FRENCH. Reply 100% in FRENCH ONLY. Zero Arabic, zero English.";
+      }
+      return "STRICT LANGUAGE LOCK: Detect the exact single language of the user's latest message and reply 100% in THAT ONE LANGUAGE ONLY. Never mix languages.";
+    }
+
+    async function readSSEStream(res, onUpdate) {
+      const ctype = res.headers.get("content-type") || "";
+      if (ctype.includes("application/json")) {
+        const data = await res.json();
+        const text = data.choices?.[0]?.message?.content || "";
+        onUpdate(text);
+        return text;
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder("utf-8");
+      let buffer = "";
+      let fullText = "";
+      let lastPaint = 0;
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop();
+
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed || !trimmed.startsWith("data:")) continue;
+          const payload = trimmed.slice(5).trim();
+          if (payload === "[DONE]") break;
+          try {
+            const json = JSON.parse(payload);
+            const delta = json.choices?.[0]?.delta?.content;
+            if (delta) {
+              fullText += delta;
+              const now = performance.now();
+              if (now - lastPaint > 70) {
+                onUpdate(fullText);
+                lastPaint = now;
+              }
+            }
+          } catch {}
+        }
+      }
+      onUpdate(fullText);
+      return fullText;
+    }
+
+    async function callAIStream(messages, onUpdate, isVoiceCall = false) {
+      const latestText = messages[messages.length - 1]?.content || "";
+      const voiceRule = isVoiceCall
+        ? "\nVOICE CONVERSATION MODE: You are in a live voice call. Respond naturally and warmly as if speaking out loud (2 to 4 concise, clear sentences). Do NOT use markdown symbols, bullet lists, or code blocks."
+        : "";
+      const fullSystem = `${BASE_SYSTEM}\n${MODE_HINTS[activeMode].prompt}${voiceRule}\n${buildLanguageDirective(latestText)}`;
+
+      if (config.engine === "openrouter" && config.apiKey) {
+        const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${config.apiKey}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            model: "anthropic/claude-sonnet-5.6",
+            max_tokens: 8192,
+            stream: true,
+            messages: [{ role: "system", content: fullSystem }, ...messages]
+          })
+        });
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.error?.message || "خطأ في OpenRouter");
+        }
+        return await readSSEStream(res, onUpdate);
+      }
+
+      if (config.engine === "gemini" && config.apiKey) {
+        const contents = messages.map(m => ({
+          role: m.role === "assistant" ? "model" : "user",
+          parts: [{ text: m.content }]
+        }));
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(config.apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: fullSystem }] },
+            contents
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || "خطأ في Gemini");
+        const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        onUpdate(reply);
+        return reply;
+      }
+
+      const recent = messages.slice(-8);
+      const res = await fetch("https://text.pollinations.ai/openai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "openai",
+          stream: true,
+          seed: Math.floor(Math.random() * 1000000),
+          messages: [{ role: "system", content: fullSystem }, ...recent]
+        })
+      });
+
+      if (res.status === 429 || res.status === 402) {
+        throw new Error("يرجى الانتظار قليلاً بين الرسائل في الوضع المجاني المفتوح، أو تفعيل مفتاح Gemini المجاني من زر قوة إضافية.");
+      }
+      if (!res.ok) {
+        throw new Error("تعذر الاتصال بالمحرك العام. أعد المحاولة بعد لحظات.");
+      }
+
+      return await readSSEStream(res, onUpdate);
+    }
+
+    async function sendMessage(customText = null) {
+      stopDictation();
+      const text = (typeof customText === "string" ? customText : input.value).trim();
+      if (!text) return;
+
+      if (typeof customText !== "string") {
+        input.value = "";
+        input.style.height = "38px";
+      }
+
+      appendUserNote(text);
+      history.push({ role: "user", content: text });
+
+      sendBtn.disabled = true;
+      const { card, body } = createBotCard();
+
+      try {
+        const reply = await callAIStream(history, partial => {
+          body.textContent = partial || "...";
+          feed.scrollTop = feed.scrollHeight;
+        }, false);
+
+        if (!reply.trim()) throw new Error("لم يصل رد، يرجى المحاولة مرة أخرى.");
+        finalizeBotCard(card, body, reply, text);
+        history.push({ role: "assistant", content: reply });
+      } catch (err) {
+        body.textContent = err.message;
+        history.pop();
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    sendBtn.onclick = () => sendMessage();
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+    input.addEventListener("input", () => {
+      input.style.height = "38px";
+      input.style.height = Math.min(input.scrollHeight, 140) + "px";
+    });
+
+    if (window.speechSynthesis) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+    updateStatusUI();
+  </script>
+</body>
+</html>
